@@ -1413,3 +1413,17 @@ def test_w5_archive_does_not_use_save_recipe_or_event_rewrite_paths() -> None:
     assert "method: 'PUT'" not in archive_block
     assert "method: 'PATCH'" not in archive_block
     assert "method: 'DELETE'" not in archive_block
+
+
+def test_static_files_answer_range_requests_on_a_patched_starlette(test_client):
+    # CVE-2025-62727: Starlette 0.39.0-0.49.0 FileResponse burns CPU on a crafted Range header; 0.49.1 fixes it.
+    import starlette
+
+    assert tuple(int(p) for p in starlette.__version__.split(".")[:3]) >= (0, 49, 1)
+    whole = test_client.get("/static/dashboard.css").content
+    part = test_client.get("/static/dashboard.css", headers={"Range": "bytes=0-9"})
+    assert part.status_code == 206
+    assert part.headers["content-range"] == f"bytes 0-9/{len(whole)}"
+    assert part.content == whole[:10]
+    many = test_client.get("/static/dashboard.css", headers={"Range": "bytes=" + ",".join(["0-0"] * 2000)})
+    assert many.status_code in (206, 416)

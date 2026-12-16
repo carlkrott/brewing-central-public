@@ -56,8 +56,8 @@ resolve_runtime_image() {
   mkdir -p "$td/evidence" "$td/secrets"
   lock_hash=$(sha256sum "$ROOT/requirements.lock" | cut -d' ' -f1)
   sums_hash=$(sha256sum "$ROOT/wheels/SHA256SUMS" | cut -d' ' -f1)
-  [[ "$lock_hash" == "f4c988304571562aba1c3df7560d9ad8777e5ea86543fe97ebe7955bddd2b834" ]]
-  [[ "$sums_hash" == "e0edca24acf443627f01f245acdfe108c401113443aaf0dfeb21951ed1bda981" ]]
+  [[ "$lock_hash" == "1eedd531b29914e9bd5c58d1e10a4fe612d3d2570ebb51e29908210095b28d21" ]]
+  [[ "$sums_hash" == "335a811121a9cc64955c6922332843eeadba1c9e233170a1af59ceb46952a7fe" ]]
   (cd "$ROOT/wheels" && sha256sum -c SHA256SUMS >/dev/null)
   ref=$(cd "$ROOT" && ISPINDEL_EVIDENCE_DIR="$td/evidence" ISPINDEL_SECRETS_DIR="$td/secrets" ISPINDEL_GID=10001 docker compose config --images | head -n1)
   image=$(docker image inspect "$ref" --format '{{.Id}}' 2>/dev/null || true)
